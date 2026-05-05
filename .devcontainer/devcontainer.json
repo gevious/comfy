@@ -1,0 +1,14 @@
+{
+  "name": "ComfyUI",
+  "build": { "dockerfile": "Dockerfile" },
+  "runArgs": ["--gpus", "all"],
+  "forwardPorts": [8188],
+  "mounts": [
+    "source=${localWorkspaceFolder}/models,target=/workspace/ComfyUI/models,type=bind",
+    "source=${localWorkspaceFolder}/output,target=/workspace/ComfyUI/output,type=bind",
+    "source=${localWorkspaceFolder}/input,target=/workspace/ComfyUI/input,type=bind",
+    "source=${localWorkspaceFolder}/custom_nodes,target=/workspace/ComfyUI/custom_nodes,type=bind"
+  ],
+  "postCreateCommand": "set -euo pipefail; cd /workspace/ComfyUI || { git clone https://github.com/comfyanonymous/ComfyUI.git /workspace/ComfyUI; }; if [ ! -f .deps_installed ]; then pip install -r requirements.txt pip install sqlalchemy touch .deps_installed; fi; ln -sf /workspace/start-comfy /usr/local/bin/start-comfy && chmod +x /workspace/start-comfy; chown -R ${CONTAINERUSER} /workspace/ComfyUI",
+  "postStartCommand": "bash -lc 'cd /workspaces/comfy && if [ ! -d ComfyUI ]; then git clone https://github.com/comfyanonymous/ComfyUI.git; fi; cd /workspaces/comfy/ComfyUI && if [ ! -f .deps_installed ]; then pip install -r requirements.txt && pip install sqlalchemy && touch .deps_installed; fi; ln -sf /workspaces/comfy/start-comfy /usr/local/bin/start-comfy && chmod +x /workspaces/comfy/start-comfy'"
+}

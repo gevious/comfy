@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspaces/comfy
+if [ ! -d ComfyUI ]; then
+  git clone https://github.com/comfyanonymous/ComfyUI.git
+fi
+cd /workspaces/comfy/ComfyUI
+if [ ! -f .deps_installed ]; then
+  pip install -r requirements.txt
+  pip install sqlalchemy
+  touch .deps_installed
+fi
+exec python main.py --listen 0.0.0.0 --port 8188 "$@"
